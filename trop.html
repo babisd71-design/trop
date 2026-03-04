@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #fdfaf1;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .chef-container {
+            width: 95%;
+            max-width: 1000px;
+            background-color: #ffffff;
+            border-radius: 40px;
+            border: 10px solid #e1f5fe;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        h1 { color: #0277bd; font-size: 3em; margin-bottom: 10px; }
+        .instruction { color: #546e7a; font-size: 1.4em; margin-bottom: 30px; }
+        
+        .kitchen-bench {
+            background-color: #f1f8e9;
+            padding: 60px 30px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            border: 4px dashed #81c784;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .main-sentence {
+            font-size: 2.5em;
+            color: #263238;
+            line-height: 1.4;
+        }
+        .drop-zone {
+            color: #ef6c00;
+            font-weight: bold;
+            border-bottom: 5px solid #ef6c00;
+            padding: 0 15px;
+            min-width: 180px;
+            display: inline-block;
+        }
+        .spices-grid {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .spice-btn {
+            background-color: #ffffff;
+            border: 4px solid #0288d1;
+            padding: 25px 40px;
+            font-size: 2em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #0288d1;
+            font-weight: bold;
+        }
+        .spice-btn:hover { background-color: #0288d1; color: white; transform: scale(1.05); }
+        
+        #result-msg {
+            height: 70px;
+            font-size: 2.2em;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+        .next-dish {
+            display: none;
+            background-color: #fb8c00;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.8em;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px #e65100;
+        }
+        .footer {
+            margin-top: 40px;
+            font-size: 1.2em;
+            color: #90a4ae;
+            border-top: 2px solid #eee;
+            padding-top: 25px;
+        }
+        .footer a { color: #0277bd; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body onload="
+    window.dishes = [
+        {b: 'Ο επιστήμονας εξήγησε τη θεωρία του', o: ['πειστικά', 'εκεί', 'πάντοτε'], c: 'πειστικά'},
+        {b: 'Ο αρχηγός της ομάδας κινήθηκε', o: ['στρατηγικά', 'κάτω', 'νωρίς'], c: 'στρατηγικά'},
+        {b: 'Το πλήθος αντέδρασε στις δηλώσεις', o: ['οργισμένα', 'ίσως', 'εμπρός'], c: 'οργισμένα'},
+        {b: 'Οι εργασίες στο εργοτάξιο εξελίσσονται', o: ['ταχύτατα', 'παντού', 'αύριο'], c: 'ταχύτατα'},
+        {b: 'Ο μάρτυρας κατέθεσε στο δικαστήριο', o: ['θαρραλέα', 'κάπου', 'ποτέ'], c: 'θαρραλέα'},
+        {b: 'Η φωτιά εξαπλώθηκε στο δάσος', o: ['ανεξέλεγκτα', 'πίσω', 'πάνω'], c: 'ανεξέλεγκτα'}
+    ];
+    window.cur = 0;
+">
+
+<div class="chef-container">
+    <h1>👨‍🍳 Ο Μάγειρας των Επιρρημάτων</h1>
+    <p class="instruction">Πάτησε το σωστό "μπαχαρικό" (επίρρημα) για να δώσεις νόημα στην πρόταση!</p>
+    
+    <div id="game-ui">
+        <div class="kitchen-bench">
+            <div class="main-sentence">
+                <span id="txt">Ο επιστήμονας εξήγησε τη θεωρία του</span> 
+                <span class="drop-zone" id="dz">.......</span>.
+            </div>
+            
+            <div id="msg"></div>
+            <center>
+                <button id="nxt" class="next-dish" onclick="
+                    window.cur++;
+                    if(window.cur < window.dishes.length) {
+                        document.getElementById('txt').innerText = window.dishes[window.cur].b;
+                        document.getElementById('dz').innerText = '.......';
+                        document.getElementById('msg').innerText = '';
+                        this.style.display = 'none';
+                        var btns = document.getElementById('btns');
+                        btns.innerHTML = '';
+                        window.dishes[window.cur].o.forEach(function(opt) {
+                            var b = document.createElement('button');
+                            b.className = 'spice-btn';
+                            b.innerText = opt;
+                            b.setAttribute('onclick', 'if(this.innerText === window.dishes[window.cur].c) { document.getElementById(\'dz\').innerText = this.innerText; document.getElementById(\'msg\').innerText = \'✨ Εξαιρετική επιλογή!\'; document.getElementById(\'msg\').style.color = \'#43a047\'; document.getElementById(\'nxt\').style.display = \'inline-block\'; } else { document.getElementById(\'dz\').innerText = this.innerText; document.getElementById(\'msg\').innerText = \'🤔 Ξανασκέψου το...\'; document.getElementById(\'msg\').style.color = \'#d32f2f\'; }');
+                            btns.appendChild(b);
+                        });
+                    } else {
+                        document.getElementById('game-ui').innerHTML = '<h2 style=\'font-size:3em\'>👍 Συγχαρητήρια Σεφ!</h2><p style=\'font-size:1.8em\'>Ολοκλήρωσες όλες τις προτάσεις!</p><button onclick=\'location.reload()\' style=\'padding:20px 40px; font-size:1.5em; cursor:pointer; background:#0277bd; color:white; border:none; border-radius:15px;\'>Παίξε ξανά</button>';
+                    }
+                ">Επόμενη Πρόταση ➡️</button>
+            </center>
+        </div>
+
+        <div class="spices-grid" id="btns">
+            <button class="spice-btn" onclick="if(this.innerText === window.dishes[window.cur].c) { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '✨ Εξαιρετική επιλογή!'; document.getElementById('msg').style.color = '#43a047'; document.getElementById('nxt').style.display = 'inline-block'; } else { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '🤔 Ξανασκέψου το...'; document.getElementById('msg').style.color = '#d32f2f'; }">πειστικά</button>
+            <button class="spice-btn" onclick="if(this.innerText === window.dishes[window.cur].c) { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '✨ Εξαιρετική επιλογή!'; document.getElementById('msg').style.color = '#43a047'; document.getElementById('nxt').style.display = 'inline-block'; } else { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '🤔 Ξανασκέψου το...'; document.getElementById('msg').style.color = '#d32f2f'; }">εκεί</button>
+            <button class="spice-btn" onclick="if(this.innerText === window.dishes[window.cur].c) { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '✨ Εξαιρετική επιλογή!'; document.getElementById('msg').style.color = '#43a047'; document.getElementById('nxt').style.display = 'inline-block'; } else { document.getElementById('dz').innerText = this.innerText; document.getElementById('msg').innerText = '🤔 Ξανασκέψου το...'; document.getElementById('msg').style.color = '#d32f2f'; }">πάντοτε</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Δημιουργός: <strong>Χαράλαμπος Διαμαντής</strong> | 
+        <a href="https://daskalemata.weebly.com/" target="_blank">daskalemata.weebly.com</a>
+    </div>
+</div>
+
+</body>
+</html>
